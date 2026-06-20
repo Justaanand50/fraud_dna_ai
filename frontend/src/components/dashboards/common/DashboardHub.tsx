@@ -1,12 +1,9 @@
-"use client";
+import React, { useState, lazy, Suspense } from 'react';
 
-import React, { useState } from 'react';
-import dynamic from 'next/dynamic';
-
-const ConnectionFlow = dynamic(() => import('./components/ConnectionFlow'), { ssr: false });
-const RiskOpsDashboard = dynamic(() => import('../risk-ops/RiskOpsDashboard'), { ssr: false });
-const InvestigationDashboard = dynamic(() => import('../investigation/InvestigationDashboard'), { ssr: false });
-const UserDashboard = dynamic(() => import('../user/UserDashboard'), { ssr: false });
+const ConnectionFlow = lazy(() => import('./components/ConnectionFlow'));
+const RiskOpsDashboard = lazy(() => import('../risk-ops/RiskOpsDashboard'));
+const InvestigationDashboard = lazy(() => import('../investigation/InvestigationDashboard'));
+const UserDashboard = lazy(() => import('../user/UserDashboard'));
 import { Activity, ShieldAlert, Bot, User } from 'lucide-react';
 import { mockAccounts, AccountProfile, Transaction } from './mockData';
 
@@ -290,39 +287,45 @@ export default function DashboardHub() {
 
       {/* Main Panel Viewport */}
       <div className="flex-grow overflow-hidden relative flex flex-col">
-        {activePortal === 'flow' && (
-          <div className="p-6 md:p-12 flex justify-center items-center h-full w-full overflow-y-auto">
-            <ConnectionFlow onNavigate={handleNavigate} />
+        <Suspense fallback={
+          <div className="flex-grow flex items-center justify-center bg-gray-50 text-gray-400 font-medium text-xs">
+            Loading Portal Component...
           </div>
-        )}
+        }>
+          {activePortal === 'flow' && (
+            <div className="p-6 md:p-12 flex justify-center items-center h-full w-full overflow-y-auto">
+              <ConnectionFlow onNavigate={handleNavigate} />
+            </div>
+          )}
 
-        {activePortal === 'user' && (
-          <UserDashboard
-            account={currentUserAccount}
-            onTransfer={handleTransfer}
-            onTriggerAnomaly={handleTriggerAnomaly}
-          />
-        )}
+          {activePortal === 'user' && (
+            <UserDashboard
+              account={currentUserAccount}
+              onTransfer={handleTransfer}
+              onTriggerAnomaly={handleTriggerAnomaly}
+            />
+          )}
 
-        {activePortal === 'ops' && (
-          <RiskOpsDashboard
-            accounts={accounts}
-            selectedAccount={currentRiskOpsAccount}
-            setSelectedAccount={(acc) => setSelectedRiskOpsAccountId(acc.id)}
-            onSelectAccount={handleSelectAccount}
-            onNavigate={handleNavigate}
-          />
-        )}
+          {activePortal === 'ops' && (
+            <RiskOpsDashboard
+              accounts={accounts}
+              selectedAccount={currentRiskOpsAccount}
+              setSelectedAccount={(acc) => setSelectedRiskOpsAccountId(acc.id)}
+              onSelectAccount={handleSelectAccount}
+              onNavigate={handleNavigate}
+            />
+          )}
 
-        {activePortal === 'investigation' && (
-          <InvestigationDashboard
-            accounts={accounts}
-            activeAccount={currentInvestigationAccount}
-            setActiveAccount={(acc) => setSelectedInvestigationAccountId(acc.id)}
-            onNavigate={handleNavigate}
-            onAction={handleAction}
-          />
-        )}
+          {activePortal === 'investigation' && (
+            <InvestigationDashboard
+              accounts={accounts}
+              activeAccount={currentInvestigationAccount}
+              setActiveAccount={(acc) => setSelectedInvestigationAccountId(acc.id)}
+              onNavigate={handleNavigate}
+              onAction={handleAction}
+            />
+          )}
+        </Suspense>
       </div>
     </div>
   );
